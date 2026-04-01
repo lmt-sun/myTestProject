@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>五子棋游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 30px;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .game-container {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .game-board {
+            background: #DEB887;
+            border: 3px solid #8B4513;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .board-grid {
+            display: grid;
+            grid-template-columns: repeat(15, 30px);
+            grid-template-rows: repeat(15, 30px);
+            gap: 0;
+            background: #DEB887;
+        }
+
+        .cell {
+            width: 30px;
+            height: 30px;
+            border: 1px solid #8B4513;
+            position: relative;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .cell:hover {
+            background-color: rgba(139, 69, 19, 0.1);
+        }
+
+        .cell.black::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 24px;
+            height: 24px;
+            background: #000;
+            border-radius: 50%;
+            border: 2px solid #333;
+        }
+
+        .cell.white::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 24px;
+            height: 24px;
+            background: #fff;
+            border-radius: 50%;
+            border: 2px solid #666;
+        }
+
+        .game-info {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .info-panel {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #e9ecef;
+        }
+
+        .info-panel h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .current-player {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .current-player.black {
+            color: #000;
+        }
+
+        .current-player.white {
+            color: #666;
+        }
+
+        .game-status {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .game-status.playing {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .game-status.ended {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .game-status.draw {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-new {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+        }
+
+        .btn-undo {
+            background: linear-gradient(45deg, #ffc107, #fd7e14);
+            color: white;
+        }
+
+        .btn-reset {
+            background: linear-gradient(45deg, #dc3545, #c82333);
+            color: white;
+        }
+
+        .message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .game-board {
+                margin-bottom: 20px;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎮 五子棋游戏</h1>
+            <p>经典的策略棋类游戏，率先连成五子者获胜</p>
+        </div>
+
+        <div class="game-container">
+            <div class="game-board">
+                <div class="board-grid" id="gameBoard"></div>
+            </div>
+
+            <div class="game-info">
+                <div class="info-panel">
+                    <h3>游戏状态</h3>
+                    <div class="current-player" id="currentPlayer">当前玩家: 黑棋</div>
+                    <div class="game-status playing" id="gameStatus">游戏进行中</div>
+                </div>
+
+                <div class="info-panel">
+                    <h3>游戏控制</h3>
+                    <div class="button-group">
+                        <button class="btn btn-new" onclick="newGame()">新游戏</button>
+                        <button class="btn btn-undo" onclick="undoMove()">悔棋</button>
+                        <button class="btn btn-reset" onclick="resetGame()">重置</button>
+                    </div>
+                </div>
+
+                <div class="info-panel">
+                    <h3>游戏规则</h3>
+                    <p>• 黑棋先手，白棋后手</p>
+                    <p>• 率先连成5个棋子者获胜</p>
+                    <p>• 支持水平、垂直、对角线</p>
+                </div>
+
+                <div id="message" class="message" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        const gameId = /*[[${gameId}]]*/ 'default';
+        let gameState = {
+            board: Array(15).fill().map(() => Array(15).fill(0)),
+            currentPlayer: 1, // 1=黑棋, 2=白棋
+            gameOver: false,
+            winner: null
+        };
+
+        // 初始化棋盘
+        function initBoard() {
+            const boardElement = document.getElementById('gameBoard');
+            boardElement.innerHTML = '';
+
+            for (let row = 0; row < 15; row++) {
+                for (let col = 0; col < 15; col++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.row = row;
+                    cell.dataset.col = col;
+                    cell.onclick = () => makeMove(row, col);
+                    boardElement.appendChild(cell);
+                }
+            }
+        }
+
+        // 更新棋盘显示
+        function updateBoard() {
+            const cells = document.querySelectorAll('.cell');
+            cells.forEach(cell => {
+                const row = parseInt(cell.dataset.row);
+                const col = parseInt(cell.dataset.col);
+                const piece = gameState.board[row][col];
+
+                cell.className = 'cell';
+                if (piece === 1) {
+                    cell.classList.add('black');
+                } else if (piece === 2) {
+                    cell.classList.add('white');
+                }
+            });
+
+            updateGameInfo();
+        }
+
+        // 更新游戏信息
+        function updateGameInfo() {
+            const currentPlayerEl = document.getElementById('currentPlayer');
+            const gameStatusEl = document.getElementById('gameStatus');
+
+            if (gameState.gameOver) {
+                if (gameState.winner === 0) {
+                    currentPlayerEl.textContent = '游戏结束';
+                    gameStatusEl.textContent = '平局！';
+                    gameStatusEl.className = 'game-status draw';
+                } else {
+                    const winnerText = gameState.winner === 1 ? '黑棋' : '白棋';
+                    currentPlayerEl.textContent = winnerText + '获胜！';
+                    gameStatusEl.textContent = winnerText + '获胜！';
+                    gameStatusEl.className = 'game-status ended';
+                }
+            } else {
+                const playerText = gameState.currentPlayer === 1 ? '黑棋' : '白棋';
+                currentPlayerEl.textContent = '当前玩家: ' + playerText;
+                currentPlayerEl.className = 'current-player ' + (gameState.currentPlayer === 1 ? 'black' : 'white');
+                gameStatusEl.textContent = '游戏进行中';
+                gameStatusEl.className = 'game-status playing';
+            }
+        }
+
+        // 下棋
+        async function makeMove(row, col) {
+            if (gameState.gameOver) {
+                showMessage('游戏已结束，请开始新游戏', 'error');
+                return;
+            }
+
+            if (gameState.board[row][col] !== 0) {
+                showMessage('该位置已有棋子', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/game/${gameId}/move?row=${row}&col=${col}`, {
+                    method: 'POST'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // 更新游戏状态
+                    fetchGameState();
+                    showMessage(result.message, result.message ? 'success' : 'info');
+                } else {
+                    showMessage(result.message, 'error');
+                }
+            } catch (error) {
+                showMessage('网络错误，请重试', 'error');
+                console.error('Error:', error);
+            }
+        }
+
+        // 获取游戏状态
+        async function fetchGameState() {
+            try {
+                const response = await fetch(`/api/game/${gameId}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    gameState = {
+                        board: result.board,
+                        currentPlayer: result.currentPlayer,
+                        gameOver: result.gameOver,
+                        winner: result.winner
+                    };
+                    updateBoard();
+                }
+            } catch (error) {
+                console.error('Error fetching game state:', error);
+            }
+        }
+
+        // 新游戏
+        async function newGame() {
+            try {
+                const response = await fetch('/api/game/new', {
+                    method: 'POST'
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    window.location.reload(); // 重新加载页面
+                }
+            } catch (error) {
+                showMessage('创建新游戏失败', 'error');
+                console.error('Error:', error);
+            }
+        }
+
+        // 悔棋
+        async function undoMove() {
+            if (gameState.gameOver) {
+                showMessage('游戏已结束，无法悔棋', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/game/${gameId}/undo`, {
+                    method: 'POST'
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    fetchGameState();
+                    showMessage('悔棋成功', 'success');
+                } else {
+                    showMessage(result.message, 'error');
+                }
+            } catch (error) {
+                showMessage('悔棋失败', 'error');
+                console.error('Error:', error);
+            }
+        }
+
+        // 重置游戏
+        async function resetGame() {
+            try {
+                const response = await fetch(`/api/game/${gameId}/reset`, {
+                    method: 'POST'
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    fetchGameState();
+                    showMessage('游戏已重置', 'success');
+                }
+            } catch (error) {
+                showMessage('重置失败', 'error');
+                console.error('Error:', error);
+            }
+        }
+
+        // 显示消息
+        function showMessage(text, type) {
+            const messageEl = document.getElementById('message');
+            messageEl.textContent = text;
+            messageEl.className = 'message ' + type;
+            messageEl.style.display = 'block';
+
+            setTimeout(() => {
+                messageEl.style.display = 'none';
+            }, 3000);
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            initBoard();
+            fetchGameState();
+        });
+    </script>
+</body>
+</html>
