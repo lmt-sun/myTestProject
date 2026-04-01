@@ -1,6 +1,9 @@
 # 五子棋游戏
 
-一个简单的控制台五子棋游戏，支持双人对战。
+一个完整的五子棋游戏项目，包含多个版本：
+- **Python 控制台版本** - 适合学习算法逻辑
+- **Python 图形界面版本** - 本地桌面应用
+- **Spring Boot 网页版** - 可在浏览器中运行的完整游戏 ⭐**推荐**
 
 ## 游戏规则
 
@@ -66,10 +69,18 @@ python gomoku_gui.py
 
 ```
 myTestProject/
-├── gomoku.py      # 控制台版本游戏
-├── gomoku_gui.py  # 图形界面版本游戏
-├── README.md      # 说明文档
-└── .git/          # Git 仓库
+├── gomoku.py                      # Python 控制台版本
+├── gomoku_gui.py                  # Python 图形界面版本
+├── README.md                      # 本文件
+├── README-SpringBoot.md           # Spring Boot版本说明
+├── run.bat                        # Windows启动脚本
+├── run.sh                         # Linux/macOS启动脚本
+├── pom.xml                        # Maven配置文件
+├── src/
+│   └── main/
+│       ├── java/com/gomoku/       # Java源代码
+│       └── resources/             # 资源文件
+└── .git/                          # Git 仓库
 ```
 
 ## 开发说明
@@ -100,10 +111,51 @@ myTestProject/
 - 操作确认对话框
 - 错误提示和帮助信息
 
-## 后续改进计划
+## 🚀 Spring Boot 版本
 
-- [ ] 实现简单的AI对手
-- [ ] 支持不同棋盘大小
-- [ ] 添加游戏历史记录
-- [ ] 实现网络对战功能
-- [ ] 添加音效和动画效果
+**推荐使用！** 这是一个功能完整的网页版五子棋游戏：
+
+### ✨ 特性亮点
+- 🌐 **网页运行** - 无需安装，浏览器即可游戏
+- 🎨 **精美界面** - 现代化响应式设计
+- ⚡ **实时更新** - AJAX异步通信
+- 🔧 **完整功能** - 包含悔棋、重置等所有功能
+
+### 🏃‍♂️ 快速开始
+```bash
+# Windows 用户
+run.bat
+
+# Linux/macOS 用户
+chmod +x run.sh
+./run.sh
+
+# 访问游戏
+http://localhost:8080
+```
+
+**详细文档请查看 [README-SpringBoot.md](README-SpringBoot.md)**
+
+## 🐍 Python 版本
+
+### 控制台版本
+- 适合学习游戏算法逻辑
+- 纯文本界面，无需依赖
+- 运行：`python gomoku.py`
+
+### 图形界面版本
+- 本地桌面应用
+- 现代化GUI界面
+- 运行：`python gomoku_gui.py`
+
+## 🎯 版本对比
+
+| 特性 | Python控制台 | Python GUI | Spring Boot网页 |
+|------|-------------|------------|----------------|
+| 界面美观度 | ⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ |
+| 易部署 | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐ |
+| 跨平台 | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ |
+| 功能完整性 | ⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ |
+| 学习价值 | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐ |
+
+**建议：** 想要完整体验请选择 Spring Boot 版本！
