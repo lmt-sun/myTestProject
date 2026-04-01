@@ -1,161 +1,151 @@
-# 五子棋游戏
+# 五子棋游戏 - Spring Boot 版本
 
-一个完整的五子棋游戏项目，包含多个版本：
-- **Python 控制台版本** - 适合学习算法逻辑
-- **Python 图形界面版本** - 本地桌面应用
-- **Spring Boot 网页版** - 可在浏览器中运行的完整游戏 ⭐**推荐**
+一个基于 Spring Boot 的现代化网页五子棋游戏，支持实时对战、悔棋等功能。
 
-## 游戏规则
+## 🎮 功能特性
 
-- 黑棋(●)先手，白棋(○)后手
+### 核心功能
+- ✅ **双人轮流对战** - 支持两名玩家在同一设备上进行对战
+- ✅ **智能胜负判断** - 自动检测五子连珠（水平、垂直、对角线）
+- ✅ **悔棋功能** - 支持撤销上一步操作
+- ✅ **游戏重置** - 随时开始新游戏
+- ✅ **实时状态更新** - AJAX 异步更新游戏状态
+
+### 技术特性
+- 🌐 **响应式网页** - 适配桌面和移动设备
+- 🎨 **现代化UI** - 渐变色彩和流畅动画效果
+- ⚡ **高性能** - Spring Boot + Thymeleaf 快速响应
+- 🔧 **易于扩展** - 模块化设计，方便添加新功能
+
+## 🛠️ 技术栈
+
+- **后端**: Spring Boot 3.2.0, Java 17
+- **前端**: HTML5, CSS3, JavaScript, Thymeleaf
+- **构建工具**: Maven
+- **开发工具**: Spring Boot DevTools
+
+## 📦 项目结构
+
+```
+gomoku-game/
+├── pom.xml                               # Maven配置文件
+├── src/main/java/com.gomoku/
+│   ├── GomokuApplication.java            # Spring Boot 主程序
+│   ├── controller/
+│   │   └── GomokuController.java        # HTTP 控制器
+│   ├── model/
+│   │   └── GomokuGame.java              # 游戏核心逻辑
+│   └── service/
+│       └── GameService.java             # 游戏服务
+├── src/main/resources/
+│   ├── templates/
+│   │   └── index.html                  # 游戏界面
+│   └── application.yml                 # 应用配置
+├── README.md                             # 项目文档
+└── .git/                                 # Git 仓库
+```
+
+## 🚀 快速开始
+
+### 前提条件
+- JDK 17 或更高版本
+- Maven 3.6 或更高版本
+
+### 运行项目
+
+1. **使用 Maven 运行**
+```bash
+mvn spring-boot:run
+```
+
+2. **或者编译后运行**
+```bash
+mvn clean package
+java -jar target/gomoku-game-1.0.0.jar
+```
+
+3. **访问游戏**
+打开浏览器访问 [http://localhost:8080](http://localhost:8080)
+
+### 使用 IDE 运行
+
+1. 导入项目到 IntelliJ IDEA 或 Eclipse
+2. 运行 `GomokuApplication.java` 中的 `main` 方法
+3. 访问 [http://localhost:8080](http://localhost:8080)
+
+## 🎯 游戏玩法
+
+### 基本规则
+- 黑棋先手，白棋后手
 - 率先连成5个棋子的一方获胜
 - 支持水平、垂直、对角线连成五子
 
-## 如何运行
+### 操作指南
+1. **下棋**: 点击棋盘交叉点下棋
+2. **新游戏**: 点击"新游戏"按钮开始新的对战
+3. **悔棋**: 点击"悔棋"按钮撤销上一步（双方各一步）
+4. **重置**: 点击"重置"按钮清空棋盘重新开始
 
-### 前提条件
-- Python 3.x
-- tkinter（通常随Python一起安装）
+## 🔧 API 接口
 
-### 运行游戏
-
-#### 控制台版本（适合学习算法逻辑）
-```bash
-python gomoku.py
+### 创建新游戏
+```
+POST /api/game/new
+Response: {"success": true, "gameId": "game_123", "message": "新游戏创建成功"}
 ```
 
-#### 图形界面版本（推荐）
-```bash
-python gomoku_gui.py
+### 下棋
+```
+POST /api/game/{gameId}/move?row=7&col=7
+Response: {"success": true, "message": "", "currentPlayer": 2, "gameOver": false, "winner": null}
 ```
 
-## 游戏操作
-
-1. 启动游戏后，会显示一个15x15的棋盘
-2. 按照提示输入坐标：`行号 列号`（例如：`7 7`）
-3. 黑棋先手，轮流下棋
-4. 连成5个棋子即获胜
-
-### 特殊命令
-
-- `quit` - 退出游戏
-- `reset` - 重置游戏
-
-## 游戏界面
-
+### 获取游戏状态
 ```
-  0  1  2  3  4  5  6  7  8  9 10 11 12 13 14
- 0
- 1
- 2
- 3
- 4
- 5
- 6
- 7                    ●
- 8
- 9
-10
-11
-12
-13
-14
-
-当前玩家: ○
-请输入位置 (行 列):
+GET /api/game/{gameId}
+Response: {"success": true, "board": [...], "currentPlayer": 1, "gameOver": false, "winner": null}
 ```
 
-## 项目结构
-
+### 悔棋
 ```
-myTestProject/
-├── gomoku.py                      # Python 控制台版本
-├── gomoku_gui.py                  # Python 图形界面版本
-├── README.md                      # 本文件
-├── README-SpringBoot.md           # Spring Boot版本说明
-├── run.bat                        # Windows启动脚本
-├── run.sh                         # Linux/macOS启动脚本
-├── pom.xml                        # Maven配置文件
-├── src/
-│   └── main/
-│       ├── java/com/gomoku/       # Java源代码
-│       └── resources/             # 资源文件
-└── .git/                          # Git 仓库
+POST /api/game/{gameId}/undo
+Response: {"success": true, "message": "悔棋成功"}
 ```
 
-## 开发说明
-
-这是一个用 Python 编写的简单五子棋游戏，主要特点：
-
-- 纯控制台界面，无需额外依赖
-- 支持15x15标准棋盘
-- 完整的胜负判断逻辑
-- 友好的用户交互
-- 错误处理和输入验证
-
-## 图形界面特性
-
-✅ **现代化界面**
-- 精美的木质棋盘设计
-- 清晰的黑白棋子显示
-- 直观的坐标标识
-
-✅ **完整功能**
-- 新游戏、悔棋、认输功能
-- 实时显示当前玩家
-- 游戏状态提示
-- 胜负判定提示框
-
-✅ **用户友好**
-- 鼠标点击下棋
-- 操作确认对话框
-- 错误提示和帮助信息
-
-## 🚀 Spring Boot 版本
-
-**推荐使用！** 这是一个功能完整的网页版五子棋游戏：
-
-### ✨ 特性亮点
-- 🌐 **网页运行** - 无需安装，浏览器即可游戏
-- 🎨 **精美界面** - 现代化响应式设计
-- ⚡ **实时更新** - AJAX异步通信
-- 🔧 **完整功能** - 包含悔棋、重置等所有功能
-
-### 🏃‍♂️ 快速开始
-```bash
-# Windows 用户
-run.bat
-
-# Linux/macOS 用户
-chmod +x run.sh
-./run.sh
-
-# 访问游戏
-http://localhost:8080
+### 重置游戏
+```
+POST /api/game/{gameId}/reset
+Response: {"success": true, "message": "游戏已重置"}
 ```
 
-**详细文档请查看 [README-SpringBoot.md](README-SpringBoot.md)**
+## 🎨 界面特性
 
-## 🐍 Python 版本
+游戏界面包含：
+- 🎯 **15x15 棋盘** - 经典五子棋棋盘
+- 🎮 **游戏控制面板** - 显示当前玩家和游戏状态
+- 🔘 **功能按钮** - 新游戏、悔棋、重置
+- 📖 **游戏规则** - 实时显示游戏说明
+- 📱 **响应式设计** - 完美适配各种屏幕尺寸
 
-### 控制台版本
-- 适合学习游戏算法逻辑
-- 纯文本界面，无需依赖
-- 运行：`python gomoku.py`
+## 🔄 后续开发计划
 
-### 图形界面版本
-- 本地桌面应用
-- 现代化GUI界面
-- 运行：`python gomoku_gui.py`
+- [ ] **WebSocket 实时对战** - 支持两名玩家在不同设备上对战
+- [ ] **AI 对手** - 实现简单的五子棋 AI
+- [ ] **游戏历史** - 记录和回放对局
+- [ ] **用户系统** - 用户登录和战绩统计
+- [ ] **排行榜** - 显示最佳战绩
+- [ ] **移动端优化** - 专门的移动应用
 
-## 🎯 版本对比
+## 🤝 贡献指南
 
-| 特性 | Python控制台 | Python GUI | Spring Boot网页 |
-|------|-------------|------------|----------------|
-| 界面美观度 | ⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ |
-| 易部署 | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐ |
-| 跨平台 | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ |
-| 功能完整性 | ⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐⭐⭐ |
-| 学习价值 | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐⭐ |
+欢迎提交 Issue 和 Pull Request 来改进这个项目！
 
-**建议：** 想要完整体验请选择 Spring Boot 版本！
+## 📄 许可证
+
+本项目采用 MIT 许可证。
+
+## 🔗 相关链接
+
+- [Spring Boot 官方文档](https://spring.io/projects/spring-boot)
+- [Thymeleaf 官方文档](https://www.thymeleaf.org/)
+- [五子棋规则](https://zh.wikipedia.org/wiki/%E4%BA%94%E5%AD%90%E6%A3%8B)
