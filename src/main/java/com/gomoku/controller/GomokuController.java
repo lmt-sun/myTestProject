@@ -7,6 +7,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -54,22 +55,19 @@ public class GomokuController {
 
         GomokuGame game = gameService.getGame(gameId);
         if (game == null) {
-            return Map.of(
-                "success", false,
-                "message", "游戏不存在"
-            );
+            return Map.of("success", false, "message", "游戏不存在");
         }
 
         GomokuGame.MoveResult result = game.makeMove(row, col);
 
-        return Map.of(
-            "success", result.isSuccess(),
-            "message", result.getMessage(),
-            "move", result.getMove(),
-            "currentPlayer", game.getCurrentPlayer(),
-            "gameOver", game.isGameOver(),
-            "winner", game.getWinner()
-        );
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", result.isSuccess());
+        response.put("message", result.getMessage());
+        response.put("move", result.getMove());
+        response.put("currentPlayer", game.getCurrentPlayer());
+        response.put("gameOver", game.isGameOver());
+        response.put("winner", game.getWinner());
+        return response;
     }
 
     /**
@@ -80,20 +78,17 @@ public class GomokuController {
     public Map<String, Object> getGameStatus(@PathVariable String gameId) {
         GomokuGame game = gameService.getGame(gameId);
         if (game == null) {
-            return Map.of(
-                "success", false,
-                "message", "游戏不存在"
-            );
+            return Map.of("success", false, "message", "游戏不存在");
         }
 
-        return Map.of(
-            "success", true,
-            "board", game.getBoard(),
-            "currentPlayer", game.getCurrentPlayer(),
-            "gameOver", game.isGameOver(),
-            "winner", game.getWinner(),
-            "moveHistory", game.getMoveHistory()
-        );
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("board", game.getBoard());
+        response.put("currentPlayer", game.getCurrentPlayer());
+        response.put("gameOver", game.isGameOver());
+        response.put("winner", game.getWinner());
+        response.put("moveHistory", game.getMoveHistory());
+        return response;
     }
 
     /**

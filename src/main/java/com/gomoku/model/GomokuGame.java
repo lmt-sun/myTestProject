@@ -153,7 +153,8 @@ public class GomokuGame {
             return false;
         }
 
-        Move lastMove = moveHistory.remove(moveHistory.size() - 1);
+        int size = moveHistory.size();
+        Move lastMove = moveHistory.remove(size - 1);
         board[lastMove.getRow()][lastMove.getCol()] = EMPTY;
         currentPlayer = lastMove.getPlayer();
         gameOver = false;
